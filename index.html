@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101010">
+<meta name="description" content="FO44IX — голосовой помощник для Bluetooth-колонки">
+<title>FO44IX · Voice assistant</title>
+<style>
+:root{color-scheme:dark;--bg:#101010;--panel:#181818;--panel2:#202020;--line:#303030;--text:#f4f4f4;--muted:#929292;--soft:#c9c9c9;--accent:#e9e9e9;--good:#8bd5a7;--warn:#e5c27b;--bad:#ed8e8e;--radius:22px}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}body{min-height:100svh;display:flex;justify-content:center;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}button,input,select{font:inherit}button{color:inherit;cursor:pointer} .app{width:min(100%,520px);min-height:100svh;display:flex;flex-direction:column;padding:18px 0 16px;gap:16px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:4px 2px}.brand{display:flex;align-items:center;gap:11px}.brandmark{width:38px;height:38px;border:1px solid #555;border-radius:12px;display:grid;place-items:center;font-size:12px;font-weight:800;letter-spacing:-.7px}.brandname{font-size:15px;font-weight:750;letter-spacing:1.9px}.version{font-size:10px;color:var(--muted);letter-spacing:1.2px;margin-top:3px}.top-actions{display:flex;align-items:center;gap:9px}.pill{border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:11px;padding:7px 10px}.iconbtn{width:40px;height:40px;border:1px solid var(--line);background:var(--panel);border-radius:13px;display:grid;place-items:center}.iconbtn:active,.smallbtn:active,.send:active{transform:scale(.97)}
+.hero{border:1px solid var(--line);background:var(--panel);border-radius:28px;min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 18px 24px;position:relative;overflow:hidden}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}.statusline{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--soft)}.dot{width:7px;height:7px;background:#777;border-radius:50%}.dot.listening{background:var(--good);box-shadow:0 0 0 5px #8bd5a71a}.dot.thinking{background:var(--warn);box-shadow:0 0 0 5px #e5c27b1a}.dot.speaking{background:#b4b4ff;box-shadow:0 0 0 5px #b4b4ff1a}
+.mic-wrap{position:relative;margin:28px 0 18px;width:154px;height:154px;display:grid;place-items:center}.ring{position:absolute;inset:0;border:1px solid #3b3b3b;border-radius:50%;transition:all .25s}.ring.two{inset:10px;border-color:#292929}.mic-button{width:116px;height:116px;border:1px solid #555;border-radius:50%;background:#242424;display:grid;place-items:center;transition:background .2s,border-color .2s,transform .15s;box-shadow:inset 0 1px 0 #ffffff0d}.mic-button:active{transform:scale(.96)}.mic-button svg{width:34px;height:34px}.mic-button.listening{background:#25352b;border-color:#638d70}.hero.listening .ring:first-child{border-color:#61876b;animation:pulse 1.65s ease-out infinite}.hero.listening .ring.two{animation:pulse2 1.65s ease-out infinite}.hero.thinking .ring:first-child{border-color:#8a774f;animation:rotate 3s linear infinite}.hero.speaking .ring:first-child{border-color:#7272a4;animation:pulse 1.2s ease-out infinite}@keyframes pulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.22);opacity:0}}@keyframes pulse2{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.12);opacity:0}}@keyframes rotate{to{transform:rotate(360deg)}}.hint{color:var(--muted);font-size:12px;text-align:center;line-height:1.5}.hint strong{color:#d8d8d8;font-weight:600}
+.micdiag{width:min(100%,300px);margin-top:16px;display:flex;flex-direction:column;align-items:center;gap:7px}.mic-test{background:transparent;border:0;color:#bdbdbd;font-size:11px;text-decoration:underline;text-underline-offset:3px;padding:5px}.mic-status{font-size:10px;color:var(--muted);text-align:center;min-height:14px}.meter-track{width:100%;height:4px;background:#303030;border-radius:99px;overflow:hidden;display:none}.meter-track.active{display:block}.meter-level{height:100%;width:0;background:#8bd5a7;border-radius:99px;transition:width .08s linear}.section{border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);padding:16px}.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.section-title{font-size:11px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}.clear{border:0;background:none;color:var(--muted);font-size:11px;padding:4px}.conversation{min-height:86px;display:flex;flex-direction:column;gap:12px}.empty{font-size:13px;color:#777;line-height:1.55}.bubble{max-width:100%;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.bubble .who{font-size:10px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-bottom:4px}.bubble.answer{border-left:2px solid #777;padding-left:11px}.bubble.user{padding-left:11px;border-left:2px solid #414141}.quick{display:flex;gap:8px;overflow-x:auto;padding:0 0 2px;scrollbar-width:none}.quick::-webkit-scrollbar{display:none}.chip{white-space:nowrap;background:transparent;border:1px solid var(--line);color:#c4c4c4;border-radius:999px;padding:9px 12px;font-size:11px}.inputrow{display:flex;gap:8px;margin-top:auto}.textinput{min-width:0;flex:1;background:var(--panel);border:1px solid var(--line);border-radius:16px;color:var(--text);padding:14px 15px;outline:none;font-size:13px}.textinput:focus{border-color:#666}.send{width:50px;border:1px solid #555;background:#e8e8e8;color:#111;border-radius:16px;display:grid;place-items:center}.send svg{width:19px;height:19px}.foot{display:flex;justify-content:space-between;color:#666;font-size:10px;padding:0 3px}.foot span:last-child{text-align:right}
+.modal-backdrop{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;padding:12px;z-index:10}.modal-backdrop.open{display:flex}.modal{width:min(100%,520px);max-height:90svh;overflow:auto;background:#181818;border:1px solid #393939;border-radius:24px;padding:20px;box-shadow:0 20px 70px #0009}.modalhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.modal h2{font-size:17px;margin:0}.field{display:flex;flex-direction:column;gap:7px;margin:13px 0}.field label{font-size:11px;color:#aaa}.field input,.field select{background:#101010;border:1px solid #383838;color:#eee;border-radius:12px;padding:12px;font-size:13px;outline:none;width:100%}.field input:focus,.field select:focus{border-color:#777}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:10px}.toggleline{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid #2d2d2d;font-size:12px;color:#ccc}.toggleline input{accent-color:#ddd;width:18px;height:18px}.modalnote{font-size:11px;color:#888;line-height:1.55;margin-top:12px}.modalbuttons{display:flex;gap:8px;margin-top:17px}.smallbtn{flex:1;border:1px solid #414141;border-radius:12px;padding:12px;background:#222;font-size:12px}.smallbtn.primary{background:#e8e8e8;color:#111;border-color:#e8e8e8}.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#eee;color:#111;padding:11px 15px;border-radius:12px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:calc(100% - 32px);text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+.mic-button{cursor:default}
+@media(min-height:760px){.hero{min-height:390px}.app{padding-top:24px;gap:18px}}@media(max-height:650px){.hero{min-height:275px;padding:18px}.mic-wrap{margin:17px 0 12px;width:125px;height:125px}.mic-button{width:94px;height:94px}.section{padding:12px}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <div class="brand"><div class="brandmark">FX</div><div><div class="brandname">FO44IX</div><div class="version">VOICE SYSTEM · 0.4 ALWAYS ON</div></div></div>
+    <div class="top-actions"><span class="pill" id="modelBadge">AI READY</span><button class="iconbtn" id="settingsOpen" aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 2.94-.08-.02a1.7 1.7 0 0 0-1.76.55l-.05.07h-3.4l-.03-.08a1.7 1.7 0 0 0-1.43-1.07 1.7 1.7 0 0 0-1.45.65l-.05.07-2.94-1.7.02-.08a1.7 1.7 0 0 0-.55-1.76l-.07-.05v-3.4l.08-.03a1.7 1.7 0 0 0 1.07-1.43 1.7 1.7 0 0 0-.65-1.45l-.07-.05 1.7-2.94.08.02a1.7 1.7 0 0 0 1.76-.55l.05-.07h3.4l.03.08a1.7 1.7 0 0 0 1.43 1.07 1.7 1.7 0 0 0 1.45-.65l.05-.07 2.94 1.7-.02.08a1.7 1.7 0 0 0 .55 1.76l.07.05v3.4l-.08.03a1.7 1.7 0 0 0-1.07 1.43Z"/></svg></button></div>
+  </header>
+
+  <section class="hero" id="hero">
+    <div class="eyebrow">ALWAYS-ON VOICE CONTROL</div>
+    <div class="statusline"><span class="dot" id="statusDot"></span><span id="statusText">Запускаю прослушивание…</span></div>
+    <div class="mic-wrap"><div class="ring"></div><div class="ring two"></div><div class="mic-button" id="talkButton" role="img" aria-label="Индикатор микрофона"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M9 21.5h6"/></svg></div></div>
+    <div class="hint" id="hintText">FO44IX слушает постоянно.<br><strong>Просто скажи: «Анфиса, как дела?»</strong></div>
+    <div class="micdiag"><button class="mic-test" id="stopListeningButton">Выключить микрофон</button><button class="mic-test" id="enableMicOnce" style="display:none">Включить прослушивание</button><button class="mic-test" id="micTest">Тест микрофона</button><div class="meter-track" id="meterTrack"><div class="meter-level" id="micMeter"></div></div><div class="mic-status" id="micStatus">Ожидаю разрешения браузера на микрофон</div></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><div class="section-title">Последний диалог</div><button class="clear" id="clearChat">Очистить</button></div>
+    <div class="conversation" id="conversation"><div class="empty">Здесь появятся распознанная команда и ответ FO44IX.</div></div>
+  </section>
+
+  <div class="quick" aria-label="Быстрые команды"><button class="chip" data-command="Который час?">Время</button><button class="chip" data-command="Какая сегодня дата?">Дата</button><button class="chip" data-command="Какая погода?">Погода</button><button class="chip" data-command="Что ты умеешь?">Команды</button><button class="chip" data-command="Привет!">Привет</button></div>
+
+  <form class="inputrow" id="textForm"><input class="textinput" id="textCommand" type="text" placeholder="Или напиши команду…" autocomplete="off"><button class="send" aria-label="Отправить" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 16-8-5 16-3-7-8-1Z"/><path d="m12 13 4-4"/></svg></button></form>
+  <footer class="foot"><span>FO44IX · PERSONAL ASSISTANT</span><span id="connectionText">Локальные команды доступны</span></footer>
+</main>
+
+<div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-label="Настройки FO44IX">
+  <div class="modal">
+    <div class="modalhead"><h2>Настройки FO44IX</h2><button class="iconbtn" id="settingsClose" aria-label="Закрыть">✕</button></div>
+    <div class="field"><label for="apiBase">API endpoint</label><input id="apiBase" type="url" value="https://funvibeapi.com/v1" placeholder="https://example.com/v1"></div>
+    <div class="field"><label for="apiKey">API-ключ</label><input id="apiKey" type="password" autocomplete="off" placeholder="Вставь свой API-ключ"></div>
+    <div class="field"><label for="modelName">Модель</label><input id="modelName" type="text" value="deepseek-v4.1-flash-1017-fast" placeholder="Название модели"></div>
+    <div class="twocol"><div class="field"><label for="speechRate">Скорость голоса</label><select id="speechRate"><option value="1">Обычно</option><option value="1.15">Быстро</option><option value="1.2">Быстрее</option><option value="1.25" selected>Очень быстро</option><option value="1.3">Очень быстро +</option><option value="1.4">Максимально</option></select></div><div class="field"><label for="speechVoice">Голос</label><select id="speechVoice"><option value="">Автоматически</option></select></div></div>
+    <div class="field"><label for="micDevice">Микрофон для проверки</label><select id="micDevice"><option value="">Микрофон по умолчанию</option></select></div>
+    <label class="toggleline"><span>Звуковые сигналы и щелчки</span><input id="soundEnabled" type="checkbox" checked></label>
+    <label class="toggleline"><span>Зачитывать ответы вслух</span><input id="voiceEnabled" type="checkbox" checked></label>
+    <div class="modalnote">Настройки хранятся в памяти этого браузера. После выдачи разрешения FO44IX автоматически слушает фразу «Анфиса» и запускается при открытии этой страницы. Для первого разрешения браузер может попросить подтвердить доступ или нажать «Включить прослушивание». Чтобы прекратить прослушивание, нажми «Выключить микрофон» или закрой страницу. Веб-версия не гарантирует работу при заблокированном экране. Распознавание речи в браузере может отправлять аудио в онлайн-сервис распознавания. API-ключ хранится в браузере и используется на устройстве; не публикуй страницу с ключом.</div>
+    <div class="modalbuttons"><button class="smallbtn" id="testVoice">Проверить голос</button><button class="smallbtn primary" id="saveSettings">Сохранить</button></div>
+    <div class="modalbuttons"><button class="smallbtn" id="forgetKey">Удалить API-ключ</button><button class="smallbtn" id="testApi">Проверить API</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const els = {
+    hero:$('hero'), statusDot:$('statusDot'), statusText:$('statusText'), hint:$('hintText'), talk:$('talkButton'), conversation:$('conversation'), stopListening:$('stopListeningButton'), enableMic:$('enableMicOnce'),
+    modal:$('settingsModal'), apiBase:$('apiBase'), apiKey:$('apiKey'), model:$('modelName'), rate:$('speechRate'), voice:$('speechVoice'), sound:$('soundEnabled'), voiceOn:$('voiceEnabled'),
+    badge:$('modelBadge'), connection:$('connectionText'), input:$('textCommand'), toast:$('toast'), micDevice:$('micDevice'), micTest:$('micTest'), micStatus:$('micStatus'), micMeter:$('micMeter'), meterTrack:$('meterTrack')
+  };
+  const STORE='fo44ix-prototype-v04';
+  let cfg={apiBase:'https://funvibeapi.com/v1',apiKey:'',model:'deepseek-v4.1-flash-1017-fast',rate:'1.3',voiceURI:'',sound:true,voiceOn:true};
+  try{const saved=localStorage.getItem(STORE)||localStorage.getItem('fo44ix-prototype-v03')||localStorage.getItem('fo44ix-prototype-v02')||localStorage.getItem('fo44ix-prototype-v01');if(saved){const old=JSON.parse(saved);if(!localStorage.getItem(STORE)&&(!old.rate||old.rate==='1'||old.rate==='1.25'))old.rate='1.3';cfg={...cfg,...old}}}catch{}
+  let recognition=null, mode='ready', processing=false, lastAnswer='', lastQuestion='', toastTimer=null, audioCtx=null, voices=[], micStream=null, micSource=null, micAnalyser=null, micFrame=0;
+  let listeningArmed=false, waitingForCommand=false, recognitionRunning=false, speakingNow=false, restartTimer=null, commandTimer=null;
+  const history=[];
+
+  function save(){try{localStorage.setItem(STORE,JSON.stringify(cfg))}catch{} updateBadge()}
+  function updateBadge(){els.badge.textContent=cfg.apiKey?'API KEY SET':'LOCAL MODE';els.connection.textContent=cfg.apiKey?'AI-запросы доступны по настройке API':'Локальные команды доступны'}
+  function toast(message){els.toast.textContent=message;els.toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>els.toast.classList.remove('show'),2600)}
+  function setMode(next,text){mode=next;els.hero.classList.remove('listening','thinking','speaking');if(next!=='ready')els.hero.classList.add(next);els.statusDot.className='dot'+(next==='ready'?'':' '+next);els.statusText.textContent=text||({ready:'Ожидаю команду',listening:'Слушаю тебя…',thinking:'Думаю…',speaking:'Отвечаю…'}[next]);els.talk.classList.toggle('listening',next==='listening');els.talk.setAttribute('aria-label',next==='listening'?'Остановить запись':'Начать слушать')}
+  function sound(type='click'){
+    if(!cfg.sound)return;
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+      if(!audioCtx)audioCtx=new AC();if(audioCtx.state==='suspended')audioCtx.resume();
+      const now=audioCtx.currentTime;const specs={click:[[620,.035]],start:[[520,.07],[780,.09]],stop:[[680,.06],[440,.08]],success:[[660,.07],[880,.12]],error:[[260,.13],[190,.16]],thinking:[[440,.045],[520,.045]]};
+      let t=now;(specs[type]||specs.click).forEach(([freq,dur])=>{const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='sine';osc.frequency.setValueAtTime(freq,t);gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(type==='click'?.055:.075,t+.008);gain.gain.exponentialRampToValueAtTime(.0001,t+dur);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(t);osc.stop(t+dur+.015);t+=dur+.025});
+    }catch{}
+  }
+  function renderConversation(question,answer){
+    els.conversation.innerHTML='';
+    const u=document.createElement('div');u.className='bubble user';const uw=document.createElement('div');uw.className='who';uw.textContent='Ты';const ut=document.createElement('div');ut.textContent=question;u.append(uw,ut);
+    const a=document.createElement('div');a.className='bubble answer';const aw=document.createElement('div');aw.className='who';aw.textContent='FO44IX';const at=document.createElement('div');at.textContent=answer;a.append(aw,at);els.conversation.append(u,a);
+  }
+  function addHistory(role,content){history.push({role,content});while(history.length>10)history.shift()}
+  function voiceScore(v){let n=(v.name||'').toLowerCase(),l=(v.lang||'').toLowerCase();return (l==='ru-ru'?40:l.startsWith('ru')?25:0)+(v.localService?4:0)+(/google|microsoft|irina|milena|pavel|yandex/.test(n)?8:0)}
+  function getVoices(){if(!('speechSynthesis'in window))return;voices=(window.speechSynthesis.getVoices()||[]).slice().sort((a,b)=>voiceScore(b)-voiceScore(a));const old=els.voice.value;els.voice.innerHTML='<option value="">Автоматически — лучший русский</option>';voices.forEach(v=>{const o=document.createElement('option');o.value=v.voiceURI;o.textContent=v.name+' ('+v.lang+')';els.voice.append(o)});els.voice.value=cfg.voiceURI||old||''}
+  if('speechSynthesis'in window){getVoices();window.speechSynthesis.onvoiceschanged=getVoices}
+  function speak(text){if(!cfg.voiceOn||!('speechSynthesis'in window)){speakingNow=false;setMode(listeningArmed?'listening':'ready',listeningArmed?'Жду «Анфиса»':'Ожидаю команду');if(listeningArmed)scheduleRecognitionRestart(500);return}
+    try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ru-RU';u.rate=Number(cfg.rate)||1.25;u.pitch=1.06;u.volume=1;const v=voices.find(x=>x.voiceURI===(cfg.voiceURI||els.voice.value))||voices.find(x=>/^ru/i.test(x.lang));if(v)u.voice=v;speakingNow=true;u.onstart=()=>{setMode('speaking','Отвечаю…')};u.onend=()=>{speakingNow=false;setMode(listeningArmed?'listening':'ready',listeningArmed?'Жду «Анфиса»':'Ожидаю команду');if(listeningArmed)scheduleRecognitionRestart(650)};u.onerror=()=>{speakingNow=false;setMode(listeningArmed?'listening':'ready',listeningArmed?'Жду «Анфиса»':'Ожидаю команду');if(listeningArmed)scheduleRecognitionRestart(650)};window.speechSynthesis.speak(u)}catch{speakingNow=false;setMode(listeningArmed?'listening':'ready',listeningArmed?'Жду «Анфиса»':'Ожидаю команду');if(listeningArmed)scheduleRecognitionRestart(650)}
+  }
+  function answer(question,answer,shouldSpeak=true){lastQuestion=question;lastAnswer=answer;renderConversation(question,answer);addHistory('user',question);addHistory('assistant',answer);sound('success');if(shouldSpeak)speak(answer);else setMode('ready','Ожидаю команду')}
+  function normalize(s){return s.toLocaleLowerCase('ru-RU').replace(/[ё]/g,'е').replace(/[!?.,;:]/g,' ').replace(/\s+/g,' ').trim()}
+  function weatherDescription(code){const m={0:'ясно',1:'преимущественно ясно',2:'переменная облачность',3:'пасмурно',45:'туман',48:'изморозь',51:'небольшая морось',53:'морось',55:'сильная морось',61:'небольшой дождь',63:'дождь',65:'сильный дождь',71:'небольшой снег',73:'снег',75:'сильный снег',80:'ливневый дождь',81:'сильные ливни',82:'очень сильные ливни',95:'гроза',96:'гроза с градом',99:'сильная гроза с градом'};return m[code]||'переменная погода'}
+  async function weatherByCoords(lat,lon,place='в твоём районе'){
+    const url=`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&timezone=auto`;
+    const r=await fetch(url);if(!r.ok)throw new Error('Погодный сервис сейчас не ответил');const d=await r.json();const c=d.current;if(!c)throw new Error('Не удалось получить текущую погоду');
+    const t=Math.round(c.temperature_2m),feel=Math.round(c.apparent_temperature),wind=Math.round(c.wind_speed_10m);return `Сейчас ${place}: ${weatherDescription(c.weather_code)}. Температура ${t>0?'+':''}${t} градусов, ощущается как ${feel>0?'+':''}${feel}. Ветер ${wind} километров в час.`;
+  }
+  async function getWeather(city){
+    if(city){const geo=`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=ru&format=json`;const gr=await fetch(geo);if(!gr.ok)throw new Error('Не получилось найти этот город');const gd=await gr.json();const item=gd.results&&gd.results[0];if(!item)throw new Error(`Не нашёл город «${city}». Уточни название.`);return weatherByCoords(item.latitude,item.longitude,`в городе ${item.name}`)}
+    if(!navigator.geolocation)throw new Error('Браузер не умеет определять местоположение. Скажи город: «погода в Уфе».');
+    const pos=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,()=>reject(new Error('Не получил доступ к геолокации. Назови город, например: «погода в Уфе».')),{timeout:10000,maximumAge:600000,enableHighAccuracy:false}));return weatherByCoords(pos.coords.latitude,pos.coords.longitude,'рядом с тобой');
+  }
+  function extractCity(s){let x=normalize(s).replace(/\b(какая|сейчас|сегодня|пожалуйста|на улице|за окном|погода|погодку|прогноз|температура|скажи|покажи|мне)\b/g,' ').replace(/\s+/g,' ').trim();x=x.replace(/^(?:а\s+)?(?:в|во|для|по)\s+/,'').trim();const aliases={'уфе':'Уфа','уфу':'Уфа','уфой':'Уфа','москве':'Москва','москву':'Москва','москвой':'Москва','казани':'Казань','казань':'Казань','екатеринбурге':'Екатеринбург','екатеринбург':'Екатеринбург','челябинске':'Челябинск','челябинск':'Челябинск','питере':'Санкт-Петербург','санкт петербурге':'Санкт-Петербург','санкт-петербурге':'Санкт-Петербург'};return aliases[x]||x}
+  async function localCommand(question){const q=normalize(question);
+    if(/^(стоп|замолчи|остановись|хватит)$/.test(q)){if('speechSynthesis'in window)window.speechSynthesis.cancel();sound('stop');setMode('ready','Ожидаю команду');return 'Остановила озвучивание.'}
+    if(/(который час|сколько времени|назови время|текущее время)/.test(q)){const now=new Date();return `Сейчас ${new Intl.DateTimeFormat('ru-RU',{hour:'2-digit',minute:'2-digit'}).format(now)}.`}
+    if(/(какая сегодня дата|какое сегодня число|назови дату|какой сегодня день|сегодняшняя дата)/.test(q)){const now=new Date();return `Сегодня ${new Intl.DateTimeFormat('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now)}.`}
+    if(/(погод|температур|на улице)/.test(q)){let city=extractCity(question);if(/^(какая|сейчас|что|мне|покажи|скажи)$/.test(city))city='';return await getWeather(city)}
+    if(q.includes('как дела'))return 'У меня всё отлично! Я на связи и готова помогать. А у тебя как дела?'
+    if(/(что ты умеешь|список команд|какие команды|помощь|что можешь)/.test(q))return 'Я умею сообщать время и дату, узнавать погоду по городу, повторять ответы и разговаривать через нейросеть. Скажи «Анфиса» и свою команду — нажимать кнопку не нужно.';
+    if(/^(повтори|повтори ответ|еще раз)$/.test(q))return lastAnswer||'Мне пока нечего повторять.';
+    if(/^(привет|здравствуй|доброе утро|добрый день|добрый вечер)$/.test(q))return 'Привет! FO44IX на связи.';
+    if(/(говори медленнее|медленнее)/.test(q)){cfg.rate='1';save();return 'Хорошо, буду говорить спокойнее.'}
+    if(/(говори быстрее|быстрее)/.test(q)){cfg.rate='1.4';save();return 'Хорошо, ускоряю речь.'}
+    if(/(отключи звуки|выключи сигналы|без звуков)/.test(q)){cfg.sound=false;save();return 'Звуковые сигналы отключены.'}
+    if(/(включи звуки|включи сигналы)/.test(q)){cfg.sound=true;save();return 'Звуковые сигналы включены.'}
+    return null;
+  }
+  async function askAI(question){if(!cfg.apiKey)throw new Error('Сначала открой настройки и добавь API-ключ. Локальные команды — время, дата и погода — работают и без него.');
+    const base=cfg.apiBase.replace(/\/+$/,'');const url=/\/chat\/completions$/i.test(base)?base:base+'/chat/completions';
+    const messages=[{role:'system',content:'Ты FO44IX — голосовой помощник. Отвечай на русском языке, естественно, коротко и по делу. Не используй markdown-таблицы и длинные списки, потому что ответ будет озвучен вслух. Если не знаешь ответ — честно скажи об этом.'},...history.slice(-8),{role:'user',content:question}];
+    const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),35000);
+    try{const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.apiKey},body:JSON.stringify({model:cfg.model,messages,temperature:0.6}),signal:controller.signal});let data;try{data=await response.json()}catch{throw new Error('Сервер вернул непонятный ответ. Проверь API endpoint.')};if(!response.ok)throw new Error(data.error?.message||data.message||`Ошибка API: ${response.status}`);let content=data.choices?.[0]?.message?.content;if(Array.isArray(content))content=content.map(x=>x.text||'').join(' ');if(!content)throw new Error('Модель вернула пустой ответ.');return String(content).trim()}catch(e){if(e.name==='AbortError')throw new Error('Нейросеть долго не отвечает. Попробуй ещё раз.');if(e instanceof TypeError)throw new Error('Не удалось подключиться. Возможно, API не разрешает запросы из браузера (CORS). Тогда понадобится небольшой сервер-посредник.');throw e}finally{clearTimeout(timeout)}
+  }
+  async function processQuestion(question){if(!question.trim())return;processing=true;setMode('thinking','Обрабатываю команду…');els.hint.innerHTML='Команда получена.<br><strong>Сейчас подготовлю ответ.</strong>';let result;
+    try{result=await localCommand(question);if(result===null)result=await askAI(question);answer(question,result,true)}catch(e){const msg=e.message||'Что-то пошло не так.';lastQuestion=question;lastAnswer=msg;renderConversation(question,msg);sound('error');speak(msg)}finally{processing=false;if(listeningArmed&&!speakingNow)scheduleRecognitionRestart(650)}
+  }
+  function clearWakeTimers(){if(restartTimer){clearTimeout(restartTimer);restartTimer=null}if(commandTimer){clearTimeout(commandTimer);commandTimer=null}}
+  function scheduleRecognitionRestart(delay=500){if(!listeningArmed||processing||speakingNow)return;if(restartTimer)clearTimeout(restartTimer);restartTimer=setTimeout(()=>{restartTimer=null;startRecognitionSession()},delay)}
+  function startRecognitionSession(){if(!listeningArmed||processing||speakingNow||recognitionRunning)return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;if(!recognition)recognition=initRecognition();if(!recognition)return;
+    try{recognition.start();recognitionRunning=true;setMode('listening',waitingForCommand?'Слушаю команду…':'Жду «Анфиса»');els.hint.innerHTML=waitingForCommand?'Скажи, что нужно сделать.':'Скажи <strong>«Анфиса»</strong>, а затем свою команду.';}
+    catch(e){if(e.name==='InvalidStateError'){scheduleRecognitionRestart(700);return}listeningArmed=false;setMode('ready','Не удалось включить микрофон');els.hint.textContent='Браузер не включил микрофон автоматически. Разреши доступ к микрофону и нажми «Включить прослушивание» один раз.';els.enableMic.style.display='inline-block';toast('Нужно один раз разрешить микрофон')}
+  }
+  function runWakeCommand(text){const command=normalize(text);if(!command)return;waitingForCommand=false;if(commandTimer){clearTimeout(commandTimer);commandTimer=null}if(recognition&&recognitionRunning){try{recognition.stop()}catch{}}processQuestion(command)}
+  function handleRecognizedText(text){const cleaned=normalize(text);if(!cleaned||processing)return;
+    if(waitingForCommand){runWakeCommand(cleaned);return}
+    const wake=/(?:^|\s)(анфиса|анфис|алиса|алис|фо44икс)(?=\s|$)/i.exec(cleaned);
+    if(!wake){els.hint.innerHTML='Речь распознана, но не услышала имя помощника.<br><strong>Начни с «Анфиса».</strong>';return}
+    const command=cleaned.slice(wake.index+wake[0].length).trim();
+    if(command){runWakeCommand(command);return}
+    waitingForCommand=true;setMode('listening','Слушаю команду…');els.hint.innerHTML='Да, слушаю. <strong>Что сделать?</strong>';
+    if(commandTimer)clearTimeout(commandTimer);commandTimer=setTimeout(()=>{waitingForCommand=false;if(listeningArmed){setMode('listening','Жду «Анфиса»');els.hint.innerHTML='Не услышала команду. Скажи <strong>«Анфиса»</strong> ещё раз.'}},8000);
+  }
+  function initRecognition(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;const r=new SR();r.lang='ru-RU';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
+    r.onstart=()=>{recognitionRunning=true};
+    r.onresult=event=>{let interim='';for(let i=event.resultIndex;i<event.results.length;i++){const text=event.results[i][0].transcript;if(event.results[i].isFinal&&text.trim())handleRecognizedText(text.trim());else interim+=text}if(interim&&listeningArmed&&!processing){els.hint.innerHTML='Слышу: <strong>'+escapeHTML(interim)+'</strong>'}};
+    r.onerror=event=>{if(event.error==='aborted')return;const messages={'not-allowed':'Браузер не дал доступ к микрофону. Разреши микрофон для сайта.','service-not-allowed':'Браузер заблокировал распознавание речи.','no-speech':'','audio-capture':'Не удалось открыть микрофон. Проверь выбранное устройство.','network':'Онлайн-распознавание временно недоступно. Проверяю соединение…','language-not-supported':'Браузер не поддерживает русский язык распознавания.'};
+      if(event.error==='no-speech')return;
+      if(event.error==='network'){setMode('listening','Переподключаю распознавание…');els.hint.textContent=messages.network;if(listeningArmed)scheduleRecognitionRestart(2500);return}
+      if(event.error==='not-allowed'||event.error==='service-not-allowed'||event.error==='audio-capture'){listeningArmed=false;waitingForCommand=false;clearWakeTimers();setMode('ready','Нужно разрешение на микрофон');els.hint.textContent=messages[event.error]||'Ошибка распознавания.';els.enableMic.style.display='inline-block';sound('error');toast(messages[event.error]||'Ошибка распознавания')}
+    };
+    r.onend=()=>{recognitionRunning=false;if(listeningArmed&&!processing&&!speakingNow)scheduleRecognitionRestart(700)};return r;
+  }
+  function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+  async function refreshMicDevices(){if(!navigator.mediaDevices?.enumerateDevices)return;try{const devices=await navigator.mediaDevices.enumerateDevices(),inputs=devices.filter(d=>d.kind==='audioinput'),selected=els.micDevice.value;els.micDevice.innerHTML='<option value="">Микрофон по умолчанию</option>';inputs.forEach((d,i)=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||`Микрофон ${i+1}`;els.micDevice.append(o)});els.micDevice.value=selected}catch{}}
+  function stopMicTest(){if(micFrame)cancelAnimationFrame(micFrame);micFrame=0;if(micSource){try{micSource.disconnect()}catch{}micSource=null}if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}micAnalyser=null;els.meterTrack.classList.remove('active');els.micMeter.style.width='0%';els.micTest.textContent='Тест микрофона'}
+  async function toggleMicTest(){if(micStream){stopMicTest();els.micStatus.textContent='Проверка остановлена';return}if(!navigator.mediaDevices?.getUserMedia){els.micStatus.textContent='Нет доступа к микрофону API браузера. Открой страницу через HTTPS или localhost.';return}try{const selected=els.micDevice.value;const audio=selected?{deviceId:{exact:selected},echoCancellation:true,noiseSuppression:true,autoGainControl:true}:{echoCancellation:true,noiseSuppression:true,autoGainControl:true};micStream=await navigator.mediaDevices.getUserMedia({audio});await refreshMicDevices();if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)audioCtx=new AC()}if(!audioCtx)throw new Error('В браузере нет AudioContext');if(audioCtx.state==='suspended')await audioCtx.resume();micSource=audioCtx.createMediaStreamSource(micStream);micAnalyser=audioCtx.createAnalyser();micAnalyser.fftSize=512;micSource.connect(micAnalyser);const samples=new Uint8Array(micAnalyser.fftSize);els.meterTrack.classList.add('active');els.micTest.textContent='Остановить проверку';els.micStatus.textContent='Говори — индикатор должен двигаться';const draw=()=>{if(!micAnalyser)return;micAnalyser.getByteTimeDomainData(samples);let sum=0;for(const value of samples){const n=(value-128)/128;sum+=n*n}const rms=Math.sqrt(sum/samples.length);const level=Math.min(100,Math.max(1,Math.round(rms*650)));els.micMeter.style.width=level+'%';els.micStatus.textContent=level>4?'Микрофон получает звук':'Пока тихо — говори ближе или выбери другой микрофон';micFrame=requestAnimationFrame(draw)};draw();}catch(e){stopMicTest();const msg=e.name==='NotAllowedError'?'Браузеру запрещён доступ к микрофону. Разреши его в настройках сайта.':e.name==='NotFoundError'?'Не найден микрофон. Проверь подключение.':e.message||'Не удалось открыть микрофон.';els.micStatus.textContent=msg;toast(msg)}}
+  function startListening(fromButton=false){if(processing)return;if('speechSynthesis'in window)window.speechSynthesis.cancel();stopMicTest();const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){setMode('ready','Нет распознавания речи');els.hint.innerHTML='В этом браузере нет распознавания речи.<br><strong>Открой FO44IX в актуальном Chrome или Edge.</strong>';els.enableMic.style.display='inline-block';toast('Браузер не поддерживает SpeechRecognition');return}if(!recognition)recognition=initRecognition();
+    listeningArmed=true;waitingForCommand=false;clearWakeTimers();els.enableMic.style.display='none';els.stopListening.style.display='inline-block';if(fromButton)sound('start');setMode('listening','Постоянно слушаю «Анфиса»');els.hint.innerHTML='Просто скажи <strong>«Анфиса, как дела?»</strong> — нажимать ничего не нужно.';els.micStatus.textContent='Микрофон активен. Слышу только после разрешения браузера.';startRecognitionSession()}
+  function stopListening(){listeningArmed=false;waitingForCommand=false;clearWakeTimers();if(recognition){try{recognition.stop()}catch{}}recognitionRunning=false;if('speechSynthesis'in window)window.speechSynthesis.cancel();speakingNow=false;sound('stop');setMode('ready','Прослушивание выключено');els.hint.textContent='Микрофон выключен. Для повторного запуска нажми «Включить прослушивание».';els.enableMic.style.display='inline-block';els.stopListening.style.display='none'}
+  els.stopListening.addEventListener('click',()=>{sound('click');stopListening()});
+  els.enableMic.addEventListener('click',()=>{sound('click');startListening(true)});
+  $('textForm').addEventListener('submit',e=>{e.preventDefault();const q=els.input.value.trim();if(!q)return;els.input.value='';sound('click');processQuestion(q)});
+  document.querySelectorAll('[data-command]').forEach(b=>b.addEventListener('click',()=>{sound('click');processQuestion(b.dataset.command)}));
+  $('clearChat').addEventListener('click',()=>{els.conversation.innerHTML='<div class="empty">Здесь появятся распознанная команда и ответ FO44IX.</div>';history.length=0;lastAnswer='';sound('click')});
+  $('settingsOpen').addEventListener('click',()=>{sound('click');els.apiBase.value=cfg.apiBase;els.apiKey.value=cfg.apiKey;els.model.value=cfg.model;els.rate.value=cfg.rate;els.sound.checked=cfg.sound;els.voiceOn.checked=cfg.voiceOn;getVoices();els.voice.value=cfg.voiceURI;refreshMicDevices();els.modal.classList.add('open')});
+  $('settingsClose').addEventListener('click',()=>{sound('click');els.modal.classList.remove('open')});els.modal.addEventListener('click',e=>{if(e.target===els.modal)els.modal.classList.remove('open')});
+  $('saveSettings').addEventListener('click',()=>{cfg.apiBase=els.apiBase.value.trim()||'https://funvibeapi.com/v1';cfg.apiKey=els.apiKey.value.trim();cfg.model=els.model.value.trim()||'deepseek-v4.1-flash-1017-fast';cfg.rate=els.rate.value;cfg.voiceURI=els.voice.value;cfg.sound=els.sound.checked;cfg.voiceOn=els.voiceOn.checked;save();els.modal.classList.remove('open');toast('Настройки сохранены');sound('success')});
+  $('forgetKey').addEventListener('click',()=>{cfg.apiKey='';els.apiKey.value='';save();toast('API-ключ удалён из этого браузера')});
+  $('testVoice').addEventListener('click',()=>{cfg.voiceURI=els.voice.value;cfg.rate=els.rate.value;cfg.voiceOn=true;speak('Проверка голоса. FO44IX на связи.');sound('success')});
+  els.micTest.addEventListener('click',toggleMicTest);
+  window.addEventListener('pagehide',()=>{stopMicTest();stopListening()});
+  $('testApi').addEventListener('click',async()=>{cfg.apiBase=els.apiBase.value.trim()||cfg.apiBase;cfg.apiKey=els.apiKey.value.trim();cfg.model=els.model.value.trim()||cfg.model;if(!cfg.apiKey){toast('Сначала введи API-ключ');return}const button=$('testApi');button.textContent='Проверяю…';button.disabled=true;try{const result=await askAI('Ответь только: FO44IX подключена.');toast('API отвечает: '+result.slice(0,90));}catch(e){toast(e.message)}finally{button.textContent='Проверить API';button.disabled=false}});
+  updateBadge();
+  if(!('speechSynthesis'in window))toast('Озвучивание не поддерживается этим браузером.');
+  // Автозапуск: после разрешения микрофона больше не нужна кнопка активации.
+  if(document.visibilityState==='visible')setTimeout(()=>startListening(false),650);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&listeningArmed&&!recognitionRunning&&!processing&&!speakingNow)scheduleRecognitionRestart(300)});
+})();
+</script>
+</body>
+</html>
